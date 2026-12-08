@@ -32,16 +32,6 @@ class MySQLErrorTests {
     }
 
     @Test
-    fun `TLS failure should be returned as an SQLError`() {
-        // The JVM driver supports TLS and so does the test server, so requiring it succeeds there.
-        val expected = tlsFailureCode ?: return
-        // The native driver has no TLS support, so requiring TLS fails.
-        val res = fails("mysql://localhost:13306/test?ssl-mode=required")
-        assertThat(res).isFailure()
-        assertThat((res.exceptionOrNull() as SQLError).code).isEqualTo(expected)
-    }
-
-    @Test
     fun `malformed url should fail instead of crashing`() {
         // The port is not a number. The native driver used to abort the process on a URL it could not parse.
         val res = fails("mysql://localhost:notaport/test")

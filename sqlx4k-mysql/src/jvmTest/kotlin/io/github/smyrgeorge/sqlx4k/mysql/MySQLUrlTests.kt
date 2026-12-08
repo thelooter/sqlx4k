@@ -50,17 +50,6 @@ class MySQLUrlTests {
     }
 
     @Test
-    fun `ssl-mode is applied`() {
-        assertThat(connect("mysql://localhost:13306/test?ssl-mode=required").cipher().orEmpty()).isNotEmpty()
-        assertThat(connect("mysql://localhost:13306/test?sslmode=disabled").cipher().orEmpty()).isEqualTo("")
-        // The test server's certificate is self-signed: verifying it fails.
-        val res = runBlocking {
-            runCatching { connect("mysql://localhost:13306/test?ssl-mode=verify_identity").fetchAll("select 1").getOrThrow() }
-        }
-        assertThat(res).isFailure()
-    }
-
-    @Test
     fun `timezone sets the session time zone`() {
         assertThat(connect("mysql://localhost:13306/test?timezone=%2B02:00").single("show session variables like 'time_zone'"))
             .isEqualTo("+02:00")

@@ -32,6 +32,11 @@ The port defaults to 3306. The supported properties are the ones the native driv
 `timezone` (the session time zone, UTC by default), as well as r2dbc's `ssl=true|false`. `charset`, `collation` and
 `statement-cache-capacity` are accepted and have no effect on the JVM. Any other property is rejected.
 
+On native targets `ssl-mode` defaults to `preferred`, which uses TLS when the server supports it. `preferred` and
+`required` don't check the server certificate. `verify_ca` checks that a trusted CA signed it, and `verify_identity`
+also checks that it matches the host name. Both trust the Mozilla root certificates that ship inside the driver, plus
+the PEM file given in `ssl-ca`. The driver does not read the system trust store.
+
 See [Connection pool](../guide/connection-pool.md) for the pool `options`.
 
 ## Notes

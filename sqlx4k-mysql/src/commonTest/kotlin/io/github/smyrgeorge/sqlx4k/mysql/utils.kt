@@ -14,9 +14,6 @@ internal fun testMySQL(
     encoders: ValueEncoderRegistry = ValueEncoderRegistry(),
 ): IMySQL = mySQL(url = url, username = "mysql", password = "mysql", options = options, encoders = encoders)
 
-/** The code a TLS failure is reported with, or `null` where requiring TLS succeeds (the JVM driver supports it). */
-internal expect val tlsFailureCode: SQLError.Code?
-
 /** The code a refused connection is reported with: sqlx (native) retries it until the acquire timeout. */
 internal expect val refusedConnectionCode: SQLError.Code
 
