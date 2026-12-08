@@ -29,6 +29,32 @@ postgresql://localhost:5433
 postgresql://localhost/mydb
 ```
 
+### TLS
+
+On native targets the `sslmode` URL parameter controls TLS:
+
+| `sslmode`          | Behavior                                                                   |
+|--------------------|----------------------------------------------------------------------------|
+| `disable`          | Never use TLS.                                                             |
+| `prefer` (default) | Use TLS when the server supports it, without checking the certificate.     |
+| `require`          | Fail if the server does not support TLS. Still no certificate check.       |
+| `verify-ca`        | Like `require`, and check that a trusted CA signed the server certificate. |
+| `verify-full`      | Like `verify-ca`, and check that the certificate matches the host name.    |
+
+Unlike libpq, `require` never checks the certificate, even with `sslrootcert` set, and `allow` behaves like `disable`.
+
+`verify-ca` and `verify-full` trust the Mozilla root certificates that ship inside the driver. The driver does not read
+the system trust store. AWS RDS and other servers with a private CA need that CA's certificate as a PEM file in
+`sslrootcert`:
+
+```text
+postgresql://mydb.xxxx.eu-central-1.rds.amazonaws.com/mydb?sslmode=verify-full&sslrootcert=/path/to/global-bundle.pem
+```
+
+`sslcert` and `sslkey` take a client certificate and its key. For any of these parameters missing from the URL, the
+driver falls back to the libpq environment variables `PGSSLMODE`, `PGSSLROOTCERT`, `PGSSLCERT` and `PGSSLKEY`. On the
+JVM, use the SSL options of [r2dbc-postgresql](https://github.com/pgjdbc/r2dbc-postgresql).
+
 See [Connection pool](../guide/connection-pool.md) for the pool `options`.
 
 ## LISTEN / NOTIFY

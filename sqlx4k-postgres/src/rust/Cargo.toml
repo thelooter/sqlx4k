@@ -29,10 +29,11 @@ futures-core = "0.3"
 futures-util = "0.3"
 # https://crates.io/crates/sqlx
 sqlx = { version = "0.9.0", features = [
-    "runtime-tokio", # Use the tokio runtime without enabling a TLS backend.
-    "postgres",      # Add support for the Postgres database server.
-    "chrono",        # Decode DATE/TIME/TIMESTAMP[TZ] into chrono types.
-    "uuid",          # Decode UUID into uuid::Uuid.
+    "runtime-tokio",          # Use the tokio runtime.
+    "tls-rustls-ring-webpki", # TLS through rustls with ring, trusting the bundled Mozilla root certificates.
+    "postgres",               # Add support for the Postgres database server.
+    "chrono",                 # Decode DATE/TIME/TIMESTAMP[TZ] into chrono types.
+    "uuid",                   # Decode UUID into uuid::Uuid.
 ] }
 # https://crates.io/crates/hex
 hex = "0.4.3"

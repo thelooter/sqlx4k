@@ -19,6 +19,30 @@ services:
       - "max_connections=512"
       - "-c"
       - "shared_buffers=512MB"
+  postgres-tls:
+    image: ghcr.io/pgmq/pg18-pgmq
+    # The image runs as postgres; the entrypoint below needs root and drops to postgres itself.
+    user: root
+    restart: unless-stopped
+    ports:
+      - "15433:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_USER=postgres
+      - POSTGRES_DB=test
+    volumes:
+      - ./docker/postgres-tls:/tls:ro
+    # The postgres user may not be able to read the mounted files (their mode follows the host umask), and PostgreSQL
+    # refuses a private key that other users can read, so the entrypoint first copies them with the right owner.
+    entrypoint:
+      - "sh"
+      - "-c"
+      - >-
+        install -m 600 -o postgres /tls/server.key /tmp/server.key &&
+        install -m 644 -o postgres /tls/server.crt /tmp/server.crt &&
+        install -m 644 -o postgres /tls/pg_hba.conf /tmp/pg_hba.conf &&
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tmp/server.crt
+        -c ssl_key_file=/tmp/server.key -c hba_file=/tmp/pg_hba.conf
   mysql:
     image: mysql
     platform: linux/arm64

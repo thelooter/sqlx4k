@@ -35,7 +35,7 @@ class PostgreSQLErrorTests {
 
     @Test
     fun `TLS failure should be returned as an SQLError`() {
-        // The test server has SSL disabled (and the native driver has no TLS support), so requiring TLS fails.
+        // The test server has SSL disabled, so requiring TLS fails.
         val res = fails("postgresql://localhost:15432/test?sslmode=require")
         assertThat(res).isFailure()
         assertThat((res.exceptionOrNull() as SQLError).code).isEqualTo(tlsFailureCode)
